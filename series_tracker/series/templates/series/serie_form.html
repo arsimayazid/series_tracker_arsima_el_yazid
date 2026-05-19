@@ -1,0 +1,252 @@
+{% extends 'series/base.html' %}
+
+{% block title %}{{ titre }} - SeriesTracker{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.plateforme-check {
+    display: none !important;
+}
+
+.plateforme-label {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+.plateforme-label:hover {
+    border-color: #e50914;
+    color: #e50914;
+}
+
+.plateforme-label.selected {
+    background-color: #e50914;
+    border-color: #e50914;
+    color: #fff;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+
+    <div class="col-md-7 col-lg-5">
+
+        <div class="card">
+
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="bi bi-pencil-square"></i> {{ titre }}
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+
+                    {% csrf_token %}
+
+                    <!-- TITRE -->
+                    <div class="mb-3">
+                        <label class="form-label">Titre</label>
+                        {{ form.titre }}
+
+                        {% if form.titre.errors %}
+                            <div class="text-danger small">
+                                {{ form.titre.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- SAISONS + ÉPISODES -->
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Nombre de saisons
+                            </label>
+
+                            {{ form.nb_saisons }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                Nombre total d'épisodes
+                            </label>
+
+                            {{ form.nb_episodes_total }}
+                        </div>
+
+                    </div>
+
+                    <!-- NOTE -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Note (0-10)
+                        </label>
+
+                        {{ form.note }}
+
+                        <div class="form-text text-muted">
+                            Notez la série de 0 à 10
+                        </div>
+
+                    </div>
+
+                    <!-- GENRE -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Genre
+                        </label>
+
+                        {{ form.genre }}
+
+                    </div>
+
+                    <!-- PLATEFORMES -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Plateformes
+                        </label>
+
+                        <div id="plateformes-container">
+
+                            {% for plateforme in form.plateforme %}
+
+                            <span class="plateforme-item" style="display: inline-block; position: relative;">
+
+                                {{ plateforme.tag }}
+
+                                <label class="plateforme-label" for="{{ plateforme.id_for_label }}">
+                                    {{ plateforme.choice_label }}
+                                </label>
+
+                            </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- IMAGE -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Image de la série
+                        </label>
+
+                        <input
+                            type="file"
+                            name="image"
+                            class="form-control"
+                            accept="image/jpeg,image/jpg,image/png"
+                            id="id_image"
+                        >
+
+                        <div class="form-text text-muted">
+                            Formats acceptés : JPG, JPEG, PNG
+                        </div>
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        {{ form.description }}
+
+                    </div>
+
+                    <!-- BOUTONS -->
+                    <div class="d-flex gap-2">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Enregistrer
+                        </button>
+
+                        <a href="{% url 'serie_list' %}" class="btn btn-outline-light">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    document.querySelectorAll('.plateforme-check, input[type="checkbox"][name*="plateforme"]').forEach(function(checkbox) {
+
+        checkbox.style.display = 'none';
+        checkbox.style.visibility = 'hidden';
+        checkbox.style.opacity = '0';
+        checkbox.style.position = 'absolute';
+        checkbox.style.width = '0';
+        checkbox.style.height = '0';
+
+    });
+
+    document.querySelectorAll('.plateforme-label').forEach(function(label) {
+
+        label.addEventListener('click', function(e) {
+
+            e.preventDefault();
+
+            var checkboxId = this.getAttribute('for');
+            var checkbox = document.getElementById(checkboxId);
+
+            if (checkbox) {
+
+                checkbox.checked = !checkbox.checked;
+                this.classList.toggle('selected', checkbox.checked);
+
+            }
+
+        });
+
+    });
+
+    document.querySelectorAll('.plateforme-check:checked').forEach(function(checkbox) {
+
+        var label = document.querySelector('label[for="' + checkbox.id + '"]');
+
+        if (label) {
+            label.classList.add('selected');
+        }
+
+    });
+
+});
+</script>
+{% endblock %}

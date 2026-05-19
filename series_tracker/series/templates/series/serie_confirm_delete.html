@@ -1,0 +1,31 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Supprimer {{ serie.titre }} - SeriesTracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-transparent border-danger">
+                <h3 class="text-danger mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmation</h3>
+            </div>
+            <div class="card-body text-center">
+                <p class="fs-5">Êtes-vous sûr de vouloir supprimer la série</p>
+                <h4 class="text-danger mb-4">"{{ serie.titre }}" ?</h4>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Oui, supprimer
+                        </button>
+                        <a href="{% url 'serie_detail' serie.pk %}" class="btn btn-outline-light">
+                            <i class="bi bi-arrow-left"></i> Non, annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

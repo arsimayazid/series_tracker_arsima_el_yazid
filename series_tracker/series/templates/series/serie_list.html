@@ -1,0 +1,207 @@
+{% extends 'series/base.html' %}
+
+{% block title %}Ma Bibliothèque - SeriesTracker{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.card img {
+    height: 380px !important;
+    object-fit: cover;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+
+    <div class="col-12">
+
+        <h1 class="mb-4">
+            <i class="bi bi-collection-play"></i> Ma Bibliothèque
+        </h1>
+
+        <form method="get" class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                {{ form.recherche }}
+            </div>
+
+            <div class="col-md-3">
+                {{ form.note_min }}
+            </div>
+
+            <div class="col-md-3">
+                {{ form.genre }}
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filtrer
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    {% for serie in series %}
+
+    <div class="col-md-4 col-lg-3 mb-4">
+
+        <div class="card h-100">
+
+            {% if serie.image %}
+
+                <img src="{{ serie.image.url }}"
+                     class="card-img-top"
+                     alt="{{ serie.titre }}">
+
+            {% else %}
+
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                     style="height: 380px;">
+
+                    <i class="bi bi-tv fs-1 text-muted"></i>
+
+                </div>
+
+            {% endif %}
+
+            <div class="card-body">
+
+                <h5 class="card-title">
+                    {{ serie.titre }}
+                </h5>
+
+                <div class="mb-2">
+
+                    {% for i in serie.etoiles %}
+                        <i class="bi bi-star-fill star-rating"></i>
+                    {% endfor %}
+
+                    {% for i in serie.etoiles_vides %}
+                        <i class="bi bi-star star-empty"></i>
+                    {% endfor %}
+
+                    <span class="ms-2 text-muted">
+                        {{ serie.note }}/10
+                    </span>
+
+                </div>
+
+                <!-- Progression -->
+                <p class="card-text text-muted small mb-1">
+
+                    <i class="bi bi-calendar"></i>
+
+                    S{{ serie.saison_actuelle }}E{{ serie.episode_actuel }}
+                    / {{ serie.nb_saisons }} saisons
+
+                </p>
+
+                <div class="progress mb-2" style="height: 6px;">
+
+                    <div class="progress-bar bg-danger"
+                         role="progressbar"
+                         style="width: {{ serie.progression_pourcentage }}%">
+
+                    </div>
+
+                </div>
+
+                <small class="text-muted">
+                    {{ serie.progression_pourcentage }}% visionné
+                </small>
+
+                {% if serie.genre %}
+
+                    <div class="mt-2">
+                        <span class="badge bg-secondary">
+                            {{ serie.genre }}
+                        </span>
+                    </div>
+
+                {% endif %}
+
+                {% if serie.plateforme.all %}
+
+                    <div class="mt-2">
+
+                        {% for plateforme in serie.plateforme.all %}
+
+                            <span class="badge
+                                {% if 'Netflix' in plateforme.nom %}badge-netflix
+                                {% elif 'Disney' in plateforme.nom %}badge-disney
+                                {% elif 'HBO' in plateforme.nom %}badge-hbo
+                                {% elif 'Amazon' in plateforme.nom %}badge-amazon
+                                {% else %}bg-secondary{% endif %}">
+
+                                {{ plateforme.nom }}
+
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="card-footer bg-transparent border-0">
+
+                <a href="{% url 'serie_detail' serie.pk %}"
+                   class="btn btn-danger btn-sm w-100"
+
+                    <i class="bi bi-eye"></i> Détails
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="col-12 text-center py-5">
+
+        <i class="bi bi-inbox fs-1 text-muted"></i>
+
+        <p class="text-muted mt-3">
+            Aucune série trouvée
+        </p>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'serie_create' %}" class="btn btn-primary">
+
+                <i class="bi bi-plus-circle"></i>
+                Ajouter votre première série
+
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="btn btn-primary">
+
+                <i class="bi bi-box-arrow-in-right"></i>
+                Connectez-vous pour ajouter des séries
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+{% endblock %}

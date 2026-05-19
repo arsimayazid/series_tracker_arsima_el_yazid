@@ -1,0 +1,378 @@
+{% extends 'series/base.html' %}
+
+{% block title %}{{ serie.titre }} - SeriesTracker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .serie-poster {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    .serie-poster img {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .serie-poster .no-image {
+        width: 100%;
+        height: 500px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        border-radius: 12px;
+    }
+    
+    .serie-info {
+        padding: 0.5rem 0;
+    }
+    
+    .serie-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+    
+    .serie-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    
+    .rating-stars {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    
+    .rating-stars i {
+        font-size: 1.3rem;
+    }
+    
+    .rating-number {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+    
+    .badge-genre {
+        background-color: #333;
+        color: #fff;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .platform-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .description-box {
+        background-color: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+        border: 1px solid var(--border-color);
+    }
+    
+    .description-box h5 {
+        color: #e50914;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+    
+    .description-text {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        font-size: 1rem;
+    }
+    
+    .stats-box {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #e50914;
+        line-height: 1;
+    }
+    
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-box {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+        border: 1px solid var(--border-color);
+    }
+    
+    .progress-custom {
+        height: 20px;
+        background-color: #333;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-custom .progress-bar {
+        background: linear-gradient(90deg, #e50914 0%, #ff0a16 100%);
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+    }
+    
+    .btn-action {
+        padding: 0.6rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+    
+    @media (max-width: 768px) {
+        .serie-title {
+            font-size: 1.8rem;
+        }
+        
+        .serie-poster img,
+        .serie-poster .no-image {
+            height: 300px;
+        }
+        
+        .stats-box .row {
+            gap: 1rem 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Poster/Image -->
+    <div class="col-lg-4 col-md-5">
+        <div class="serie-poster">
+            {% if serie.image %}
+                <img src="{{ serie.image.url }}" alt="{{ serie.titre }}" onerror="this.style.display='none'; this.parentElement.querySelector('.no-image').style.display='flex';">
+                <div class="no-image" style="display: none;">
+                    <i class="bi bi-film fs-1 text-muted mb-3"></i>
+                    <span class="text-muted">{{ serie.titre }}</span>
+                </div>
+            {% else %}
+                <div class="no-image">
+                    <i class="bi bi-film fs-1 text-muted mb-3"></i>
+                    <span class="text-muted">{{ serie.titre }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-lg-8 col-md-7">
+        <div class="serie-info">
+            <h1 class="serie-title">{{ serie.titre }}</h1>
+            
+            <!-- Rating -->
+            <div class="serie-meta">
+                <div class="rating-stars">
+                    {% for i in serie.etoiles %}
+                        <i class="bi bi-star-fill star-rating"></i>
+                    {% endfor %}
+                    {% for i in serie.etoiles_vides %}
+                        <i class="bi bi-star star-empty"></i>
+                    {% endfor %}
+                    <span class="rating-number">{{ serie.note }}/10</span>
+                </div>
+            </div>
+
+            <!-- Genre & Platforms -->
+            <div class="serie-meta">
+                {% if serie.genre %}
+                    <span class="badge-genre">{{ serie.genre }}</span>
+                {% endif %}
+                
+                {% for plateforme in serie.plateforme.all %}
+                    <span class="platform-badge 
+                        {% if 'Netflix' in plateforme.nom %}badge-netflix
+                        {% elif 'Disney' in plateforme.nom %}badge-disney
+                        {% elif 'HBO' in plateforme.nom %}badge-hbo
+                        {% elif 'Amazon' in plateforme.nom %}badge-amazon
+                        {% else %}bg-secondary{% endif %}">
+                        <i class="bi bi-display"></i> {{ plateforme.nom }}
+                    </span>
+                {% endfor %}
+            </div>
+
+            <!-- Description -->
+            <div class="description-box">
+                <h5><i class="bi bi-file-text"></i> Synopsis</h5>
+                <p class="description-text">
+                    {{ serie.description|default:"Aucune description disponible pour cette série."|linebreaksbr }}
+                </p>
+            </div>
+
+           <!-- Progression -->
+            <div class="progress-box">
+
+                <h5 class="mb-3">
+                    <i class="bi bi-graph-up text-danger"></i> Progression
+                </h5>
+
+                {% if progression %}
+
+                    {% widthratio progression.episode_actuel serie.nb_episodes_total 100 as pct %}
+
+                    <div class="row text-center mb-3">
+
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size: 1.8rem;">
+                                {{ progression.saison_actuelle }}
+                            </div>
+
+                            <div class="stat-label">
+                                Saison en cours
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size: 1.8rem;">
+                                {{ progression.episode_actuel }}
+                            </div>
+
+                            <div class="stat-label">
+                                Épisode en cours
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="stat-value" style="font-size: 1.8rem;">
+                                {{ pct }}%
+                            </div>
+
+                            <div class="stat-label">
+                                Visionné
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="progress-custom">
+
+                        <div class="progress-bar"
+                            role="progressbar"
+                            aria-valuenow="{{ pct }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            style="width: {{ pct }}%;">
+
+                        </div>
+
+                    </div>
+
+                    <div class="text-center mt-2">
+
+                        <small class="text-muted">
+                            S{{ progression.saison_actuelle }}E{{ progression.episode_actuel }}
+                            / {{ serie.nb_episodes_total }} épisodes total
+                        </small>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="text-center py-4">
+
+                        <h6 class="text-muted">
+                            Aucune progression enregistrée
+                        </h6>
+
+                        <a href="{% url 'serie_progression' serie.pk %}"
+                        class="btn btn-danger mt-3">
+
+                            <i class="bi bi-plus-circle"></i>
+                            Ajouter une progression
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ serie.nb_saisons }}</div>
+                            <div class="stat-label">Saisons</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ serie.nb_episodes_total }}</div>
+                            <div class="stat-label">Épisodes Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-buttons">
+
+                {% if user.is_superuser %}
+                <a href="{% url 'serie_update' serie.pk %}" class="btn btn-danger">
+                    <i class="bi bi-pencil"></i> Modifier
+                </a>
+                <a href="{% url 'serie_delete' serie.pk %}" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Supprimer
+                </a>
+                {% endif %}
+                
+                <!-- BOUTON PROGRESSION -->
+                <a href="{% url 'serie_progression' serie.pk %}" class="btn btn-success btn-action">
+                    <i class="bi bi-graph-up"></i> Ma Progression
+                </a>
+                
+                <a href="{% url 'serie_list' %}" class="btn btn-outline-light btn-action ms-auto">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

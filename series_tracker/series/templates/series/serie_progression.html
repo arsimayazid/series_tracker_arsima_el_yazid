@@ -1,0 +1,260 @@
+{% extends 'series/base.html' %}
+
+{% block title %}{{ titre }} - SeriesTracker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progression-card {
+        max-width: 500px;
+        margin: 2rem auto;
+    }
+
+    .preview-box {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .progress {
+        height: 20px;
+        background-color: #333;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+
+    <div class="col-md-8 col-lg-6">
+
+        <div class="card progression-card">
+
+            <div class="card-header bg-transparent border-bottom border-secondary text-center">
+
+                <h3 class="mb-0">
+                    <i class="bi bi-graph-up text-danger"></i>
+                    Ma Progression
+                </h3>
+
+                <p class="text-muted mb-0">
+                    {{ serie.titre }}
+                </p>
+
+            </div>
+
+            <div class="card-body">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Saison en cours
+                            </label>
+
+                            <input type="number"
+                                   name="saison_actuelle"
+                                   id="id_saison_actuelle"
+                                   class="form-control"
+                                   min="1"
+                                   max="{{ serie.nb_saisons }}"
+                                   value="{{ progression.saison_actuelle|default:1 }}">
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Épisode en cours
+                            </label>
+
+                            <input type="number"
+                                   name="episode_actuel"
+                                   id="id_episode_actuel"
+                                   class="form-control"
+                                   min="0"
+                                   max="{{ serie.nb_episodes_total }}"
+                                   value="{{ progression.episode_actuel|default:0 }}">
+
+                        </div>
+
+                    </div>
+
+                    <!-- PREVIEW -->
+                    <div class="preview-box">
+
+                        <h5 class="text-center mb-4">
+                            <i class="bi bi-eye"></i>
+                            Prévisualisation
+                        </h5>
+
+                        <div class="row text-center mb-4">
+
+                            <div class="col-4">
+
+                                <div id="preview-saison"
+                                     class="text-danger fw-bold"
+                                     style="font-size: 2rem;">
+
+                                    {{ progression.saison_actuelle|default:1 }}
+
+                                </div>
+
+                                <div class="text-muted">
+                                    Saison
+                                </div>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <div id="preview-episode"
+                                     class="text-danger fw-bold"
+                                     style="font-size: 2rem;">
+
+                                    {{ progression.episode_actuel|default:0 }}
+
+                                </div>
+
+                                <div class="text-muted">
+                                    Épisode
+                                </div>
+
+                            </div>
+
+                            <div class="col-4">
+
+                                <div id="preview-pourcentage"
+                                     class="text-danger fw-bold"
+                                     style="font-size: 2rem;">
+
+                                    {{ progression.progression_pourcentage|default:0 }}
+
+                                </div>
+
+                                <div class="text-muted">
+                                    % Vu
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="progress">
+
+                            <div id="preview-progress"
+                                 class="progress-bar bg-danger"
+                                 role="progressbar"
+                                 style="width: {{ progression.progression_pourcentage|default:0 }}%;">
+
+                            </div>
+
+                        </div>
+
+                        <div class="text-center mt-3 text-muted">
+
+                            <span id="preview-episodes">
+                                {{ progression.episode_actuel|default:0 }}
+                            </span>
+
+                            / {{ serie.nb_episodes_total }} épisodes regardés
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-check-circle"></i>
+                            Enregistrer la progression
+
+                        </button>
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-2">
+
+                        <a href="{% url 'serie_detail' serie.pk %}"
+                           class="btn btn-outline-light w-100">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Retour à la série
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const saisonInput = document.getElementById('id_saison_actuelle');
+    const episodeInput = document.getElementById('id_episode_actuel');
+
+    const saisonPreview = document.getElementById('preview-saison');
+    const episodePreview = document.getElementById('preview-episode');
+    const pourcentagePreview = document.getElementById('preview-pourcentage');
+
+    const progressBar = document.getElementById('preview-progress');
+    const previewEpisodes = document.getElementById('preview-episodes');
+
+    const totalEpisodes = {{ serie.nb_episodes_total }};
+
+    function updatePreview() {
+
+        const saison = parseInt(saisonInput.value) || 1;
+        const episode = parseInt(episodeInput.value) || 0;
+
+        let pourcentage = 0;
+
+        if (totalEpisodes > 0) {
+            pourcentage = Math.round((episode / totalEpisodes) * 100);
+        }
+
+        if (pourcentage > 100) {
+            pourcentage = 100;
+        }
+
+        saisonPreview.textContent = saison;
+        episodePreview.textContent = episode;
+        pourcentagePreview.textContent = pourcentage;
+
+        previewEpisodes.textContent = episode;
+
+        progressBar.style.width = pourcentage + '%';
+    }
+
+    saisonInput.addEventListener('input', updatePreview);
+    episodeInput.addEventListener('input', updatePreview);
+
+    updatePreview();
+
+});
+</script>
+{% endblock %}

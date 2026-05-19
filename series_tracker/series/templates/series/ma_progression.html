@@ -1,0 +1,81 @@
+{% extends 'series/base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h1 class="mb-5">
+        <i class="fas fa-chart-line text-danger"></i>
+        Ma Progression
+    </h1>
+
+    <div class="row justify-content-center">
+
+        {% for progression in progressions %}
+
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+
+            <div class="card progression-card shadow-sm border-0 h-100">
+
+                {% if progression.serie.image %}
+                <img src="{{ progression.serie.image.url }}"
+                     class="card-img-top">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5 class="card-title fw-bold text-center mb-3">
+                        {{ progression.serie.titre }}
+                    </h5>
+
+                    <p class="mb-2">
+                        <strong>Saison actuelle :</strong>
+                        S{{ progression.saison_actuelle }}
+                    </p>
+
+                    <p class="mb-3">
+                        <strong>Épisode actuel :</strong>
+                        E{{ progression.episode_actuel }}
+                    </p>
+
+                    <div class="progress mb-2">
+
+                        <div class="progress-bar bg-danger"
+                             role="progressbar"
+                             style="width: {{ progression.progression_pourcentage }}%;">
+
+                            {{ progression.progression_pourcentage }}%
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'serie_progression' progression.serie.pk %}"
+                       class="btn btn-danger w-100 mt-3">
+
+                        <i class="fas fa-eye"></i>
+                        Voir la progression
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center mt-5">
+
+            <h2>Aucune progression trouvée.</h2>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
